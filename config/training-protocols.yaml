@@ -1,0 +1,156 @@
+recovery_protocols:
+  active-recovery-light:
+    id: active-recovery-light
+    name: "Active Recovery — Light"
+    description: "Very low intensity movement to promote blood flow without adding load"
+    applicable_risk_levels: [low, moderate]
+    duration_min: 20-30
+    intensity: "< 50% max HR"
+    activities:
+      - "Easy walking or pool walking"
+      - "Light stretching / mobility work"
+      - "Foam rolling / soft tissue work"
+    restrictions:
+      - "No running"
+      - "No sport-specific movements"
+      - "No resistance training"
+
+  active-recovery-standard:
+    id: active-recovery-standard
+    name: "Active Recovery — Standard"
+    description: "Moderate active recovery with some sport-specific movement at low intensity"
+    applicable_risk_levels: [low, moderate]
+    duration_min: 30-45
+    intensity: "50–65% max HR"
+    activities:
+      - "Light jog (< 10 min/km pace)"
+      - "Technical ball work at low tempo"
+      - "Mobility and flexibility circuit"
+      - "Core activation work"
+    restrictions:
+      - "No sprinting"
+      - "No high-intensity intervals"
+      - "No contact"
+
+  rest-day:
+    id: rest-day
+    name: "Full Rest Day"
+    description: "Complete rest with no structured training"
+    applicable_risk_levels: [moderate, high, critical]
+    duration_min: 0
+    intensity: "none"
+    activities:
+      - "Sleep — target 9+ hours"
+      - "Gentle walking permitted (< 20 min)"
+      - "Contrast bathing optional"
+    restrictions:
+      - "No structured training of any kind"
+      - "No sport participation"
+
+  ice-bath-protocol:
+    id: ice-bath-protocol
+    name: "Ice Bath Recovery Protocol"
+    description: "Cold water immersion for acute recovery after high-load sessions"
+    applicable_risk_levels: [moderate, high]
+    duration_min: 10-15
+    temperature_celsius: 10-15
+    procedure:
+      - "Post-session within 30 minutes"
+      - "10–15 minutes at 10–15°C"
+      - "Followed by 10 min passive warm-up"
+    contraindications:
+      - "Open wounds"
+      - "Raynaud's disease"
+      - "Hypersensitivity to cold"
+
+  physio-referral-routine:
+    id: physio-referral-routine
+    name: "Physiotherapy Referral — Routine"
+    description: "Non-urgent physiotherapy assessment and treatment"
+    applicable_risk_levels: [moderate, high]
+    timeline: "Within 48–72 hours"
+    deliverables:
+      - "Injury screening assessment"
+      - "Treatment plan if pathology identified"
+      - "Clearance note for return to normal training"
+    triggers:
+      - "ACWR > 1.3 with declining wellness"
+      - "Reported pain or discomfort"
+      - "Recurring injury site complaint"
+
+  physio-referral-urgent:
+    id: physio-referral-urgent
+    name: "Physiotherapy Referral — Urgent"
+    description: "Same-day or next-day physiotherapy assessment — athlete restricted from training until cleared"
+    applicable_risk_levels: [high, critical]
+    timeline: "Within 24 hours — mandatory"
+    deliverables:
+      - "Full musculoskeletal screening"
+      - "Imaging recommendation if indicated"
+      - "Written clearance required before any training resumes"
+      - "Return-to-play protocol if injury confirmed"
+    triggers:
+      - "Critical risk classification"
+      - "ACWR > 1.5"
+      - "Any acute pain complaint"
+      - "Significant wellness decline (> 1.0 drop in 3 days)"
+
+  return-to-play-stage-1:
+    id: return-to-play-stage-1
+    name: "Return to Play — Stage 1: Active Rest"
+    description: "First stage of graduated return-to-play after injury or critical risk"
+    duration_days: 3-5
+    clearance_criteria:
+      - "Pain-free at rest (0/10 NRS)"
+      - "Full range of motion restored"
+      - "Physio sign-off"
+    activities:
+      - "Pool-based exercise"
+      - "Upper/lower body split if lower body injury"
+      - "Stationary bike at low resistance"
+    next_stage: return-to-play-stage-2
+
+  return-to-play-stage-2:
+    id: return-to-play-stage-2
+    name: "Return to Play — Stage 2: Non-Contact Training"
+    description: "Progressive return with non-contact sport-specific training"
+    duration_days: 5-7
+    clearance_criteria:
+      - "Pain-free with exertion"
+      - "70% function on single-leg tests"
+      - "Physio and sports scientist sign-off"
+    activities:
+      - "Running progression (straight-line → change of direction)"
+      - "Technical ball work"
+      - "Individual training only — no team contact"
+    next_stage: return-to-play-stage-3
+
+  return-to-play-stage-3:
+    id: return-to-play-stage-3
+    name: "Return to Play — Stage 3: Graduated Team Integration"
+    description: "Graduated reintegration into team training with load monitoring"
+    duration_days: 5-10
+    clearance_criteria:
+      - "Full function on functional movement screening"
+      - "ACWR in optimal zone after 5 days"
+      - "Team doctor medical clearance"
+    activities:
+      - "Limited team training (first 20–30 min of session)"
+      - "Full team training by day 5 if tolerating well"
+      - "Match participation at 60% → 80% → 100% across 3 matches"
+    load_cap: "80% of pre-injury chronic load for first 2 weeks"
+    next_stage: "normal-training"
+
+load_targets_by_risk:
+  low:
+    next_week_pct_range: "100–110%"
+    guidance: "Progressive overload is appropriate. Target 5–10% weekly increase."
+  moderate:
+    next_week_pct_range: "80–95%"
+    guidance: "Reduce total volume. Maintain intensity but cut session count or duration."
+  high:
+    next_week_pct_range: "60–80%"
+    guidance: "Significant load reduction mandatory. Remove high-intensity sessions first."
+  critical:
+    next_week_pct_range: "< 60% or full rest"
+    guidance: "Immediate intervention. Restrict from full training pending physio assessment."

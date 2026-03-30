@@ -1,0 +1,289 @@
+phases:
+  ingest-biometrics:
+    mode: command
+    command:
+      program: bash
+      args: ["-c", "bash scripts/ingest-biometrics.sh"]
+      cwd_mode: project_root
+      timeout_secs: 60
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  validate-data:
+    mode: agent
+    agent: data-collector
+    directive: |
+      Read data/biometrics-raw.json and validate all biometric readings.
+
+      For each athlete entry:
+      - Check all numeric fields are within physiological ranges (see your system prompt)
+      - Flag any anomalous readings with a "quality_flag" field explaining the issue
+      - Normalize units: distances to meters, durations to minutes
+      - Calculate a wellness.overall field as the mean of fatigue, soreness, stress, mood
+      - Mark data_quality as "good", "acceptable", or "poor" based on anomaly count
+
+      Write the cleaned data to data/biometrics-validated.json with the same
+      structure as the raw file but with quality_flag and data_quality fields added.
+
+      After writing, output a JSON object (as the final line) with:
+      {
+        "athletes_processed": <count>,
+        "readings_validated": <count>,
+        "anomalies_flagged": <count>,
+        "athletes_with_poor_data_quality": [<list of athlete IDs>]
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+      requires_commit: false
+    output_contract:
+      required_fields:
+        - athletes_processed
+        - readings_validated
+        - anomalies_flagged
+        - athletes_with_poor_data_quality
+
+  calculate-metrics:
+    mode: command
+    command:
+      program: bash
+      args: ["-c", "bash scripts/calculate-metrics.sh"]
+      cwd_mode: project_root
+      timeout_secs: 120
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    retry:
+      max_attempts: 2
+      on_failure: fail
+
+  analyze-workload:
+    mode: agent
+    agent: workload-analyst
+    directive: |
+      Read data/metrics-calculated.json to analyze each athlete's current workload status.
+
+      Also read data/history/ to understand each athlete's trend over the past 4 weeks.
+      If a history file exists for an athlete (data/history/{athlete_id}-history.json),
+      compare current metrics against the 4-week rolling context.
+
+      For each athlete, apply the ACWR framework and identify workload patterns:
+      - ACWR zones: < 0.8 (detraining), 0.8–1.3 (optimal), 1.3–1.5 (caution), > 1.5 (danger)
+      - Monotony thresholds: < 1.5 (good), 1.5–2.0 (elevated), > 2.0 (high)
+      - Wellness: flag if declining > 0.5 points over 7 days
+
+      Use sequential-thinking to systematically evaluate each athlete's complete profile.
+
+      Write data/workload-analysis.json with an array of athlete analysis objects:
+      {
+        "athlete_id": "...",
+        "athlete_name": "...",
+        "workload_status": "overloaded|optimal|underloaded",
+        "acwr_status": "danger|caution|optimal|detraining",
+        "acwr_value": <number>,
+        "key_concerns": ["..."],
+        "trend_direction": "improving|stable|declining",
+        "risk_indicators": ["..."],
+        "analysis_narrative": "..."
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    output_contract:
+      required_fields:
+        - athlete_id
+        - workload_status
+        - acwr_status
+        - risk_indicators
+
+  score-injury-risk:
+    mode: agent
+    agent: injury-risk-scorer
+    directive: |
+      Perform comprehensive injury risk assessment for all athletes.
+
+      Read:
+      - data/workload-analysis.json (workload patterns and risk indicators)
+      - data/biometrics-validated.json (current biometric readings)
+      - config/athletes.yaml (athlete profiles including injury history, age, sport)
+
+      For EACH athlete, use sequential-thinking to reason through all risk factors
+      systematically. Consider the interaction between factors — e.g., a moderately
+      elevated ACWR combined with poor sleep AND declining wellness is more dangerous
+      than any single factor alone.
+
+      Issue one verdict per athlete: low, moderate, high, or critical.
+
+      For any athlete receiving a "critical" verdict, you MUST include:
+      - Specific metrics that triggered the critical classification
+      - Explicit criteria the load management plan must address
+      - What you will check when verifying the recommendations are adequate
+
+      Write data/risk-assessment.json as an array:
+      [
+        {
+          "athlete_id": "...",
+          "athlete_name": "...",
+          "risk_level": "low|moderate|high|critical",
+          "risk_score": 0.0-1.0,
+          "factors": {
+            "acwr_risk": "low|moderate|high",
+            "monotony_risk": "low|moderate|high",
+            "wellness_risk": "low|moderate|high",
+            "sleep_risk": "low|moderate|high",
+            "injury_history_risk": "low|moderate|high"
+          },
+          "reasoning": "...",
+          "recommended_action": "...",
+          "critical_criteria": "..." // only for critical verdicts
+        }
+      ]
+
+      Your overall verdict (for workflow routing) is the HIGHEST risk level
+      across all athletes. Emit as the final line:
+      {"verdict": "<highest_risk_level>", "critical_athletes": [...], "high_athletes": [...]}
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    decision_contract:
+      required_fields:
+        - verdict
+        - critical_athletes
+        - high_athletes
+      valid_verdicts:
+        - low
+        - moderate
+        - high
+        - critical
+
+  generate-recommendations:
+    mode: agent
+    agent: load-manager
+    directive: |
+      Generate individualized load management prescriptions for all athletes.
+
+      Read:
+      - data/risk-assessment.json (risk levels and factors for each athlete)
+      - config/athletes.yaml (athlete profiles, sports, positions, injury history)
+      - config/training-protocols.yaml (available recovery protocols and their specifications)
+
+      For EVERY athlete (not just high-risk ones), generate a training prescription
+      for the upcoming week. Low-risk athletes still need a plan — they may be
+      ready for progressive overload.
+
+      For athletes with "critical" risk level, your recommendations MUST:
+      1. Explicitly address each criterion listed in their critical_criteria field
+      2. Specify day-by-day restrictions for the next 7 days
+      3. Include mandatory physio assessment trigger
+      4. Define the metric thresholds that must be met before resuming normal training
+      5. Name the recovery protocol by its exact ID from training-protocols.yaml
+
+      Write data/load-recommendations.json as an array:
+      [
+        {
+          "athlete_id": "...",
+          "athlete_name": "...",
+          "risk_level": "...",
+          "next_week_load_target_pct": <number>,
+          "session_restrictions": ["..."],
+          "recovery_protocol": "<protocol-id>",
+          "monitoring_frequency": "daily|twice-weekly|weekly",
+          "escalation_triggers": ["..."],
+          "return_timeline": "..." // for critical athletes
+          "notes": "..."
+        }
+      ]
+
+      Emit as final line: {"status": "complete", "athletes_addressed": <count>, "critical_plans_generated": <count>}
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    output_contract:
+      required_fields:
+        - status
+        - athletes_addressed
+        - critical_plans_generated
+
+  verify-critical-recommendations:
+    mode: agent
+    agent: injury-risk-scorer
+    directive: |
+      REWORK VERIFICATION: Review the load management recommendations for critical-risk
+      athletes and determine if they are adequate to address the identified risk factors.
+
+      Read:
+      - data/risk-assessment.json (especially the critical_criteria field for critical athletes)
+      - data/load-recommendations.json (the recommendations just generated)
+      - config/training-protocols.yaml (verify the referenced protocol IDs are valid)
+
+      For each critical athlete, verify the recommendations:
+      1. Does the plan explicitly address each criterion in critical_criteria?
+      2. Are the load reduction targets sufficient (should be < 60% of chronic load)?
+      3. Is there a mandatory physio assessment trigger?
+      4. Are the session restrictions specific enough to actually reduce injury risk?
+      5. Does the recovery protocol ID exist in the training protocols config?
+
+      If ALL critical athletes have adequate plans: emit verdict "high" (proceed)
+      If ANY critical athlete has an inadequate plan: emit verdict "critical" (rework)
+        — explain specifically what is missing in the reason field
+
+      Final line must be:
+      {"verdict": "<high|critical>", "reason": "...", "inadequate_plans": [...]}
+    capabilities:
+      mutates_state: false
+      writes_files: false
+    decision_contract:
+      required_fields:
+        - verdict
+        - reason
+        - inadequate_plans
+      valid_verdicts:
+        - high
+        - critical
+
+  compile-report:
+    mode: command
+    command:
+      program: bash
+      args: ["-c", "bash scripts/compile-report.sh"]
+      cwd_mode: project_root
+      timeout_secs: 60
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  generate-report:
+    mode: agent
+    agent: performance-reporter
+    directive: |
+      Compile all pipeline outputs into a comprehensive weekly performance report
+      for coaching staff.
+
+      Read ALL pipeline outputs:
+      - data/biometrics-validated.json
+      - data/metrics-calculated.json
+      - data/workload-analysis.json
+      - data/risk-assessment.json
+      - data/load-recommendations.json
+      - config/athletes.yaml (for athlete names, sports, positions)
+
+      Structure the report as defined in your system prompt. Prioritize:
+      1. Any critical-risk athletes must appear at the TOP of the report with bold alerts
+      2. High-risk athletes second
+      3. Healthy athletes with positive progress noted last
+
+      Include a "Coaching Actions Required" section at the top listing specific
+      things coaches must do TODAY (e.g., "Pull ATH-003 from contact session",
+      "Schedule physio assessment for ATH-007 before Thursday practice").
+
+      Write the report to: reports/weekly-report-$(date +%Y-%m-%d).md
+
+      Use $(date +%Y-%m-%d) substitution — the bash script compile-report.sh
+      handles the filename. You write the content to stdout and the script captures it.
+
+      Actually: write the file directly to reports/ directory. Name it
+      weekly-report-{today's date}.md where you determine today's date.
+    capabilities:
+      mutates_state: true
+      writes_files: true

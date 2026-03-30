@@ -1,0 +1,17 @@
+schedules:
+  - id: daily-monitoring
+    cron: "0 6 * * 1-6"
+    workflow_ref: daily-monitoring
+    enabled: true
+    description: >
+      Daily 6 AM Monday–Saturday: process overnight biometric data (GPS, HR, sleep,
+      wellness), assess training readiness for today's session. Skips Sunday (rest day).
+
+  - id: weekly-report
+    cron: "0 7 * * 1"
+    workflow_ref: weekly-summary
+    enabled: true
+    description: >
+      Monday 7 AM: comprehensive weekly performance summary for coaching staff meeting.
+      Runs after daily-monitoring (6 AM) has already processed the weekend data,
+      so this includes the full week's context for trend analysis.

@@ -1,0 +1,92 @@
+default_workflow_ref: daily-monitoring
+
+workflows:
+  - id: daily-monitoring
+    name: "Daily Athlete Performance Monitoring"
+    description: >
+      Full pipeline: ingest biometric data → validate → calculate training load metrics
+      → analyze workload patterns → score injury risk (with decision routing) →
+      generate load recommendations (with rework loop for critical athletes) →
+      compile coaching report.
+    phases:
+      - ingest-biometrics
+      - validate-data
+      - calculate-metrics
+      - analyze-workload
+      - score-injury-risk:
+          on_verdict:
+            low:
+              target: generate-recommendations
+            moderate:
+              target: generate-recommendations
+            high:
+              target: generate-recommendations
+            critical:
+              target: generate-recommendations
+      - generate-recommendations
+      - verify-critical-recommendations:
+          on_verdict:
+            high:
+              target: generate-report
+            critical:
+              target: generate-recommendations
+          max_rework_attempts: 2
+      - generate-report
+    post_success:
+      notify:
+        message: "Athlete performance report generated. Check reports/ directory."
+
+  - id: quick-check
+    name: "Quick Mid-Week Risk Check"
+    description: >
+      Lightweight assessment for mid-week spot checks. Uses already-validated
+      biometric data. Recalculates metrics, analyzes workload, and scores risk.
+      Skips full recommendations and report generation.
+    phases:
+      - calculate-metrics
+      - analyze-workload
+      - score-injury-risk:
+          on_verdict:
+            low:
+              target: null
+            moderate:
+              target: null
+            high:
+              target: generate-recommendations
+            critical:
+              target: generate-recommendations
+      - generate-recommendations
+
+  - id: weekly-summary
+    name: "Weekly Coaching Summary Report"
+    description: >
+      Full pipeline with enhanced reporting for the weekly coaching meeting.
+      Same as daily-monitoring but triggers comprehensive report generation
+      with trend comparisons against prior weeks.
+    phases:
+      - ingest-biometrics
+      - validate-data
+      - calculate-metrics
+      - analyze-workload
+      - score-injury-risk:
+          on_verdict:
+            low:
+              target: generate-recommendations
+            moderate:
+              target: generate-recommendations
+            high:
+              target: generate-recommendations
+            critical:
+              target: generate-recommendations
+      - generate-recommendations
+      - verify-critical-recommendations:
+          on_verdict:
+            high:
+              target: generate-report
+            critical:
+              target: generate-recommendations
+          max_rework_attempts: 2
+      - generate-report
+    post_success:
+      notify:
+        message: "Weekly coaching report ready for Monday meeting."

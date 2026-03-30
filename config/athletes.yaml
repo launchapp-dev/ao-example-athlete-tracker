@@ -1,0 +1,108 @@
+athletes:
+  - id: ATH-001
+    name: "Jordan Rivera"
+    sport: soccer
+    position: "Central Midfielder"
+    age: 26
+    dominant_foot: right
+    injury_history:
+      - body_part: "left hamstring"
+        severity: "grade 2 strain"
+        date: "2025-08-14"
+        return_date: "2025-09-22"
+      - body_part: "right ankle"
+        severity: "grade 1 sprain"
+        date: "2024-11-03"
+        return_date: "2024-11-17"
+    notes: "High-volume midfielder. History of hamstring issues — monitor ACWR closely."
+
+  - id: ATH-002
+    name: "Casey Okonkwo"
+    sport: soccer
+    position: "Centre Back"
+    age: 29
+    dominant_foot: left
+    injury_history:
+      - body_part: "right knee"
+        severity: "ACL reconstruction"
+        date: "2023-03-15"
+        return_date: "2024-02-01"
+    notes: "Post-ACL. Progressing well but load must be managed conservatively. No running > 85% max velocity without clearance."
+
+  - id: ATH-003
+    name: "Alex Novak"
+    sport: soccer
+    position: "Striker"
+    age: 23
+    dominant_foot: right
+    injury_history: []
+    notes: "Young, resilient. Can tolerate higher loads but watch monotony — tends to overtrain during good form runs."
+
+  - id: ATH-004
+    name: "Morgan Chen"
+    sport: soccer
+    position: "Left Back"
+    age: 31
+    dominant_foot: left
+    injury_history:
+      - body_part: "lower back"
+        severity: "disc bulge L4/L5"
+        date: "2025-01-20"
+        return_date: "2025-03-10"
+      - body_part: "left calf"
+        severity: "grade 1 strain"
+        date: "2024-07-08"
+        return_date: "2024-07-22"
+    notes: "Veteran. Back history requires constant monitoring. Reduce load if wellness drops below 3.0. Age-related recovery considerations apply."
+
+  - id: ATH-005
+    name: "Sam Oduya"
+    sport: soccer
+    position: "Goalkeeper"
+    age: 27
+    dominant_foot: right
+    injury_history:
+      - body_part: "right shoulder"
+        severity: "labrum repair"
+        date: "2024-09-01"
+        return_date: "2025-02-15"
+    notes: "Goalkeeper-specific load metrics apply (less GPS emphasis, more upper body stress). Post-shoulder surgery — monitor any pain reports immediately."
+
+  - id: ATH-006
+    name: "Riley Ostrowski"
+    sport: soccer
+    position: "Right Winger"
+    age: 24
+    dominant_foot: right
+    injury_history:
+      - body_part: "right hip flexor"
+        severity: "grade 1 strain"
+        date: "2025-11-05"
+        return_date: "2025-11-19"
+    notes: "High-speed specialist — tracks significant sprint volume. Monitor sprint distance weekly."
+
+  - id: ATH-007
+    name: "Drew Vasquez"
+    sport: soccer
+    position: "Defensive Midfielder"
+    age: 33
+    dominant_foot: both
+    injury_history:
+      - body_part: "left hamstring"
+        severity: "grade 3 strain"
+        date: "2024-04-12"
+        return_date: "2024-07-30"
+      - body_part: "right knee"
+        severity: "meniscus partial tear"
+        date: "2022-12-01"
+        return_date: "2023-03-15"
+    notes: "Senior player. Multiple high-severity injuries. Conservative load management always. Hard cap: ACWR > 1.2 triggers load reduction."
+
+  - id: ATH-008
+    name: "Zoe Hartley"
+    sport: soccer
+    position: "Attacking Midfielder"
+    age: 22
+    dominant_foot: left
+    injury_history: []
+    notes: "Youngest in squad. Excellent load tolerance. Building chronic load base — progressive overload appropriate when well-rested."
